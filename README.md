@@ -3,13 +3,13 @@
 - **Proje Başlığı:** VetFlow — Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 - **Öğrenci Numarası, Adı Soyadı:** B241200049 — Nazlı Aykaç
 - **Ders Grubu:** A
-- **GitHub Bağlantısı:** https://github.com/nazliaykac/VetFlow
+- **GitHub Bağlantısı:** https://github.com/nazliaykac/Nazl-Ayka--VetFlow
 
 ---
 
 ## Proje Hakkında
 
-**VetFlow**, Sakarya Üniversitesi 2026–2027 Güz Dönemi **Web Programlama** dersi final proje ödevi kapsamında **ASP.NET Core MVC (.NET 10 LTS)** kullanılarak geliştirilen çoklu klinik destekli bir **Veteriner Kliniği Randevu ve Hasta Takip Sistemi**dir.
+**VetFlow**, Sakarya Üniversitesi 2026–2027 Güz Dönemi **Web Programlama** dersi proje ödevi kapsamında **ASP.NET Core MVC (.NET 10 LTS)** kullanılarak geliştirilen çoklu klinik destekli bir **Veteriner Kliniği Randevu ve Hasta Takip Sistemi**dir.
 
 Sistem; veteriner kliniklerinin çalışma saatleri ve hizmetlerini, veteriner hekimlerin uzmanlık alanları ile müsaitlik takvimlerini, hayvan sahiplerinin evcil hayvan profillerini, aşı takvimlerini, muayene notlarını ve çakışma kontrollü randevu süreçlerini tek bir çatı altında yönetir. Ayrıca **REST API** (LINQ tabanlı filtreleme ve raporlama) ve **MCP (Model Context Protocol)** sunucusu sayesinde yapay zekâ asistanlarının (Claude Desktop, VS Code, MCP Inspector vb.) kullanıcı yetkisi dahilinde doğrudan uygulama servisleriyle etkileşime geçmesini sağlar.
 
