@@ -1,0 +1,40 @@
+# Build & .NET outputs
+bin/
+obj/
+out/
+publish/
+
+# Visual Studio / Rider / VS Code user files
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Local databases (SQLite)
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Secrets & local environment overrides
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+.env
+.env.*
+
+# Runtime uploads (keep folder structure via .gitkeep if needed)
+wwwroot/uploads/*
+!wwwroot/uploads/.gitkeep
+
+# Logs & temp files
+*.log
+logs/
+Thumbs.db
+.DS_Store
+node_modules/
