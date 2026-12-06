@@ -35,6 +35,9 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
+
+await SeedData.InitializeAsync(app.Services);
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
