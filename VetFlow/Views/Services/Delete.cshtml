@@ -1,0 +1,33 @@
+@model VetFlow.Models.Entities.Service
+@{
+    ViewData["Title"] = "Hizmet Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 fw-bold text-danger mb-2">Hizmeti Sil</h1>
+                <p class="text-muted small mb-4">
+                    <strong>@Model.Name</strong> hizmetini silmek istediğinize emin misiniz?
+                    Bu hizmete bağlı randevu kaydı varsa silme işlemi engellenecektir.
+                </p>
+
+                <dl class="row small mb-4">
+                    <dt class="col-sm-4 text-muted">Klinik</dt>
+                    <dd class="col-sm-8">@Model.Clinic?.Name</dd>
+                    <dt class="col-sm-4 text-muted">Süre</dt>
+                    <dd class="col-sm-8">@Model.DurationMinutes dakika</dd>
+                    <dt class="col-sm-4 text-muted">Ücret</dt>
+                    <dd class="col-sm-8">@Model.Price.ToString("N2") ₺</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post" class="d-flex gap-2">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

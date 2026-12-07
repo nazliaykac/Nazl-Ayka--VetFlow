@@ -1,0 +1,99 @@
+@model VetFlow.Models.Entities.Clinic
+@{
+    ViewData["Title"] = "Klinik Detayı";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">@Model.Name</h1>
+        <p class="text-muted small mb-0">@Model.Address</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold text-secondary mb-3">Genel Bilgiler</h2>
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4 text-muted">Telefon</dt>
+                    <dd class="col-sm-8">@Model.Phone</dd>
+
+                    <dt class="col-sm-4 text-muted">E-posta</dt>
+                    <dd class="col-sm-8">@(Model.Email ?? "-")</dd>
+
+                    <dt class="col-sm-4 text-muted">Çalışma Saatleri</dt>
+                    <dd class="col-sm-8">@Model.OpenTime.ToString("HH:mm") - @Model.CloseTime.ToString("HH:mm")</dd>
+
+                    <dt class="col-sm-4 text-muted">Durum</dt>
+                    <dd class="col-sm-8">
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success-subtle text-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary-subtle text-secondary">Pasif</span>
+                        }
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="h6 fw-bold text-secondary mb-0">Kliniğin Hizmetleri (@Model.Services.Count)</h2>
+                    <a asp-controller="Services" asp-action="Create" asp-route-clinicId="@Model.Id" class="btn btn-outline-primary btn-sm">+ Hizmet Ekle</a>
+                </div>
+                @if (!Model.Services.Any())
+                {
+                    <p class="text-muted small mb-0">Bu klinik için henüz hizmet tanımlanmamış.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var svc in Model.Services)
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fw-semibold">@svc.Name</span>
+                                    <span class="text-muted ms-1">(@svc.DurationMinutes dk)</span>
+                                </div>
+                                <span class="fw-semibold text-primary">@svc.Price.ToString("N2") ₺</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold text-secondary mb-3">Görevli Veteriner Hekimler (@Model.Veterinarians.Count)</h2>
+                @if (!Model.Veterinarians.Any())
+                {
+                    <p class="text-muted small mb-0">Bu kliniğe henüz veteriner hekim atanmamış.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var vet in Model.Veterinarians)
+                        {
+                            <li class="list-group-item px-0">
+                                <div class="fw-semibold">@vet.Title @vet.User?.FullName</div>
+                                <div class="text-muted">@vet.Specialties</div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

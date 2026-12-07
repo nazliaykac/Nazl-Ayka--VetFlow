@@ -1,0 +1,81 @@
+@model VetFlow.Models.ViewModels.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">Admin Yönetim Paneli</h1>
+        <p class="text-muted small mb-0">Klinik, hizmet, hekim ve randevu süreçlerinin genel durumu</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Klinik</div>
+                <div class="fs-2 fw-bold text-primary">@Model.ClinicCount</div>
+                <div class="small text-success">@Model.ActiveClinicCount aktif klinik</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Tanımlı Hizmet</div>
+                <div class="fs-2 fw-bold text-primary">@Model.ServiceCount</div>
+                <div class="small text-muted">Tüm klinikler toplamı</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Veteriner / Üye / Hayvan</div>
+                <div class="fs-2 fw-bold text-primary">@Model.VeterinarianCount <span class="fs-6 text-muted fw-normal">/ @Model.MemberCount / @Model.PetCount</span></div>
+                <div class="small text-muted">Kayıtlı kullanıcı ve hastalar</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Randevular</div>
+                <div class="fs-2 fw-bold text-primary">@Model.TotalAppointmentCount</div>
+                <div class="small text-warning fw-semibold">@Model.PendingAppointmentCount onay bekliyor</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h2 class="h5 fw-bold mb-2">Klinik Yönetimi</h2>
+                <p class="text-muted small flex-grow-1">
+                    Veteriner kliniklerini ekleyin, adres/telefon ve çalışma saatlerini güncelleyin, aktif/pasif durumlarını yönetin.
+                </p>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Clinics" asp-action="Index" class="btn btn-primary btn-sm">Klinikleri Listele</a>
+                    <a asp-controller="Clinics" asp-action="Create" class="btn btn-outline-primary btn-sm">+ Yeni Klinik</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h2 class="h5 fw-bold mb-2">Hizmet Kataloğu</h2>
+                <p class="text-muted small flex-grow-1">
+                    Muayene, aşı, kısırlaştırma, diş temizliği ve bakım hizmetlerinin klinik bazlı süre ve ücretlerini tanımlayın.
+                </p>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Services" asp-action="Index" class="btn btn-primary btn-sm">Hizmetleri Listele</a>
+                    <a asp-controller="Services" asp-action="Create" class="btn btn-outline-primary btn-sm">+ Yeni Hizmet</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
