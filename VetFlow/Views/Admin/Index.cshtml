@@ -50,7 +50,7 @@
 </div>
 
 <div class="row g-4">
-    <div class="col-md-6">
+    <div class="col-md-4">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body p-4 d-flex flex-column">
                 <h2 class="h5 fw-bold mb-2">Klinik Yönetimi</h2>
@@ -64,7 +64,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6">
+    <div class="col-md-4">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body p-4 d-flex flex-column">
                 <h2 class="h5 fw-bold mb-2">Hizmet Kataloğu</h2>
@@ -74,6 +74,20 @@
                 <div class="d-flex gap-2">
                     <a asp-controller="Services" asp-action="Index" class="btn btn-primary btn-sm">Hizmetleri Listele</a>
                     <a asp-controller="Services" asp-action="Create" class="btn btn-outline-primary btn-sm">+ Yeni Hizmet</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h2 class="h5 fw-bold mb-2">Veteriner Hekimler</h2>
+                <p class="text-muted small flex-grow-1">
+                    Kliniklerde görevli hekimleri tanımlayın, uzmanlık ve verebildiği hizmetleri eşleştirin, haftalık müsaitlik saatlerini belirleyin.
+                </p>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-primary btn-sm">Hekimleri Listele</a>
+                    <a asp-controller="Veterinarians" asp-action="Create" class="btn btn-outline-primary btn-sm">+ Yeni Hekim</a>
                 </div>
             </div>
         </div>

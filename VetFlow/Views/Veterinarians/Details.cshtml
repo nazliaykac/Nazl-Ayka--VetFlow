@@ -1,0 +1,170 @@
+@using VetFlow.Services
+@model VetFlow.Models.ViewModels.VeterinarianDetailsViewModel
+@{
+    var vet = Model.Veterinarian;
+    ViewData["Title"] = $"{vet.Title} {vet.User?.FullName}";
+    var sortedAvailabilities = vet.Availabilities
+        .OrderBy(a => DayOfWeekHelper.GetSortOrder(a.DayOfWeek))
+        .ThenBy(a => a.StartTime)
+        .ToList();
+    var dayOptions = DayOfWeekHelper.GetSelectList(Model.NewAvailability.DayOfWeek);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">@vet.Title @vet.User?.FullName</h1>
+        <p class="text-muted small mb-0">@vet.Clinic?.Name · @vet.Specialties</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@vet.Id" class="btn btn-primary btn-sm">Bilgileri Düzenle</a>
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold text-secondary mb-3">Hekim Profili</h2>
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4 text-muted">E-posta</dt>
+                    <dd class="col-sm-8">@vet.User?.Email</dd>
+
+                    <dt class="col-sm-4 text-muted">Telefon</dt>
+                    <dd class="col-sm-8">@(vet.User?.PhoneNumber ?? "-")</dd>
+
+                    <dt class="col-sm-4 text-muted">Klinik</dt>
+                    <dd class="col-sm-8">
+                        @vet.Clinic?.Name
+                        @if (vet.Clinic is not null)
+                        {
+                            <div class="text-muted">(@vet.Clinic.OpenTime.ToString("HH:mm") - @vet.Clinic.CloseTime.ToString("HH:mm"))</div>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Uzmanlık</dt>
+                    <dd class="col-sm-8">@vet.Specialties</dd>
+
+                    <dt class="col-sm-4 text-muted">Durum</dt>
+                    <dd class="col-sm-8">
+                        @if (vet.IsActive)
+                        {
+                            <span class="badge bg-success-subtle text-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary-subtle text-secondary">Pasif</span>
+                        }
+                    </dd>
+
+                    @if (!string.IsNullOrWhiteSpace(vet.Bio))
+                    {
+                        <dt class="col-sm-4 text-muted">Hakkında</dt>
+                        <dd class="col-sm-8">@vet.Bio</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold text-secondary mb-3">Verebildiği Hizmetler (@vet.VeterinarianServices.Count)</h2>
+                @if (!vet.VeterinarianServices.Any())
+                {
+                    <p class="text-muted small mb-0">Henüz hizmet atanmamış. "Bilgileri Düzenle" sayfasından hizmet seçebilirsiniz.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var vs in vet.VeterinarianServices.OrderBy(x => x.Service?.Name))
+                        {
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <span>@vs.Service?.Name <span class="text-muted">(@vs.Service?.DurationMinutes dk)</span></span>
+                                <span class="fw-semibold text-primary">@vs.Service?.Price.ToString("N2") ₺</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold text-secondary mb-3">Yeni Müsaitlik Aralığı Ekle</h2>
+                <p class="text-muted small mb-3">
+                    Hayvan sahipleri yalnızca tanımlanan bu gün ve saat aralıklarında randevu alabilir.
+                    @if (vet.Clinic is not null)
+                    {
+                        <span>Klinik çalışma saatleri: <strong>@vet.Clinic.OpenTime.ToString("HH:mm") - @vet.Clinic.CloseTime.ToString("HH:mm")</strong>.</span>
+                    }
+                </p>
+
+                <form asp-action="AddAvailability" method="post" class="row g-2 align-items-end">
+                    <input type="hidden" name="VeterinarianId" value="@vet.Id" />
+                    <div class="col-md-4">
+                        <label for="DayOfWeek" class="form-label small mb-1">Gün</label>
+                        <select id="DayOfWeek" name="DayOfWeek" class="form-select form-select-sm" asp-items="dayOptions"></select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="StartTime" class="form-label small mb-1">Başlangıç</label>
+                        <input id="StartTime" name="StartTime" type="time" class="form-control form-control-sm"
+                               value="@Model.NewAvailability.StartTime.ToString("HH:mm")" required />
+                    </div>
+                    <div class="col-md-3">
+                        <label for="EndTime" class="form-label small mb-1">Bitiş</label>
+                        <input id="EndTime" name="EndTime" type="time" class="form-control form-control-sm"
+                               value="@Model.NewAvailability.EndTime.ToString("HH:mm")" required />
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">Ekle</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold text-secondary mb-3">Haftalık Müsaitlik Takvimi (@sortedAvailabilities.Count)</h2>
+                @if (!sortedAvailabilities.Any())
+                {
+                    <div class="alert alert-warning small mb-0">
+                        Bu hekim için henüz müsaitlik saati eklenmemiş. Müsaitlik tanımlanmadan randevu alınamaz.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Gün</th>
+                                    <th>Saat Aralığı</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var slot in sortedAvailabilities)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@DayOfWeekHelper.ToTurkishName(slot.DayOfWeek)</td>
+                                        <td>@slot.StartTime.ToString("HH:mm") - @slot.EndTime.ToString("HH:mm")</td>
+                                        <td class="text-end">
+                                            <form asp-action="DeleteAvailability" method="post" class="d-inline"
+                                                  onsubmit="return confirm('Bu müsaitlik aralığını silmek istediğinize emin misiniz?');">
+                                                <input type="hidden" name="veterinarianId" value="@vet.Id" />
+                                                <input type="hidden" name="availabilityId" value="@slot.Id" />
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
