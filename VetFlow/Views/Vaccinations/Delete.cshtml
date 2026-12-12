@@ -1,0 +1,30 @@
+@model VetFlow.Models.Entities.Vaccination
+@{
+    ViewData["Title"] = "Aşı Kaydı Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 fw-bold text-danger mb-2">Aşı Kaydını Sil</h1>
+                <p class="text-muted small mb-4">
+                    <strong>@Model.Pet?.Name</strong> için kaydedilen <strong>@Model.VaccineName</strong> aşısını silmek istediğinize emin misiniz?
+                </p>
+
+                <dl class="row small mb-4">
+                    <dt class="col-sm-5 text-muted">Yapıldığı Tarih</dt>
+                    <dd class="col-sm-7">@Model.AdministeredDate.ToString("dd.MM.yyyy")</dd>
+                    <dt class="col-sm-5 text-muted">Sonraki Doz</dt>
+                    <dd class="col-sm-7">@(Model.NextDueDate?.ToString("dd.MM.yyyy") ?? "-")</dd>
+                </dl>
+
+                <form asp-action="Delete" method="post" class="d-flex gap-2">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-danger">Evet, Sil</button>
+                    <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

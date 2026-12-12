@@ -47,6 +47,17 @@
                         }
                         @if (SignInManager.IsSignedIn(User))
                         {
+                            var isStaff = User.IsInRole(Roles.Admin) || User.IsInRole(Roles.Veterinarian);
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Pets" asp-action="Index">
+                                    @(isStaff ? "Hastalar (Hayvanlar)" : "Evcil Hayvanlarım")
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Vaccinations" asp-action="Index">
+                                    @(isStaff ? "Aşı Kayıtları" : "Aşı Takvimi")
+                                </a>
+                            </li>
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Account" asp-action="Profile">Profilim</a>
                             </li>

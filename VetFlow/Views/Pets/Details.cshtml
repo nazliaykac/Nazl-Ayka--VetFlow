@@ -1,0 +1,157 @@
+@model VetFlow.Models.Entities.Pet
+@{
+    ViewData["Title"] = Model.Name;
+    var canEditPet = ViewBag.CanEditPet is true;
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var ageYears = today.Year - Model.BirthDate.Year - (today < Model.BirthDate.AddYears(today.Year - Model.BirthDate.Year) ? 1 : 0);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">@Model.Name</h1>
+        <p class="text-muted small mb-0">@Model.Species · @Model.Breed</p>
+    </div>
+    <div class="d-flex gap-2">
+        @if (canEditPet)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Bilgileri Düzenle</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm overflow-hidden">
+            @if (!string.IsNullOrWhiteSpace(Model.PhotoPath))
+            {
+                <img src="@Model.PhotoPath" alt="@Model.Name" class="card-img-top" style="max-height: 260px; object-fit: cover;" />
+            }
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold text-secondary mb-3">Profil Bilgileri</h2>
+                <dl class="row small mb-0">
+                    <dt class="col-5 text-muted">Sahibi</dt>
+                    <dd class="col-7">@Model.Owner?.FullName</dd>
+
+                    <dt class="col-5 text-muted">Tür</dt>
+                    <dd class="col-7">@Model.Species</dd>
+
+                    <dt class="col-5 text-muted">Irk</dt>
+                    <dd class="col-7">@Model.Breed</dd>
+
+                    <dt class="col-5 text-muted">Doğum Tarihi</dt>
+                    <dd class="col-7">@Model.BirthDate.ToString("dd.MM.yyyy") (@(ageYears < 1 ? "< 1 yaş" : $"{ageYears} yaş"))</dd>
+
+                    <dt class="col-5 text-muted">Kilo</dt>
+                    <dd class="col-7">@Model.WeightKg.ToString("0.##") kg</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <h2 class="h6 fw-bold text-secondary mb-0">Aşı Geçmişi ve Yaklaşan Aşılar (@Model.Vaccinations.Count)</h2>
+                    <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Id" class="btn btn-primary btn-sm">
+                        + Yeni Aşı Kaydı
+                    </a>
+                </div>
+
+                @if (!Model.Vaccinations.Any())
+                {
+                    <p class="text-muted small mb-0">Henüz aşı kaydı eklenmemiş.</p>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Aşı Adı</th>
+                                    <th>Yapıldığı Tarih</th>
+                                    <th>Sonraki Doz</th>
+                                    <th>Durum</th>
+                                    <th class="text-end">İşlem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var vac in Model.Vaccinations)
+                                {
+                                    var isOverdue = vac.NextDueDate.HasValue && vac.NextDueDate.Value < today;
+                                    var isSoon = vac.NextDueDate.HasValue && vac.NextDueDate.Value >= today && vac.NextDueDate.Value <= today.AddDays(30);
+
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">@vac.VaccineName</div>
+                                            @if (!string.IsNullOrWhiteSpace(vac.Notes))
+                                            {
+                                                <div class="small text-muted">@vac.Notes</div>
+                                            }
+                                        </td>
+                                        <td class="small">@vac.AdministeredDate.ToString("dd.MM.yyyy")</td>
+                                        <td class="small">@(vac.NextDueDate?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                        <td>
+                                            @if (!vac.NextDueDate.HasValue)
+                                            {
+                                                <span class="badge bg-light text-secondary border">Tek Doz</span>
+                                            }
+                                            else if (isOverdue)
+                                            {
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Gecikmiş</span>
+                                            }
+                                            else if (isSoon)
+                                            {
+                                                <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Yaklaşıyor</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle">Planlandı</span>
+                                            }
+                                        </td>
+                                        <td class="text-end text-nowrap">
+                                            <a asp-controller="Vaccinations" asp-action="Edit" asp-route-id="@vac.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                                            <a asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@vac.Id" class="btn btn-outline-danger btn-sm">Sil</a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h6 fw-bold text-secondary mb-3">Muayene ve Randevu Geçmişi (@Model.Appointments.Count)</h2>
+                @if (!Model.Appointments.Any())
+                {
+                    <p class="text-muted small mb-0">Bu evcil hayvan için henüz randevu kaydı bulunmamaktadır.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush small">
+                        @foreach (var appt in Model.Appointments)
+                        {
+                            <li class="list-group-item px-0">
+                                <div class="d-flex justify-content-between">
+                                    <span class="fw-semibold">@appt.Service?.Name — @appt.Veterinarian?.Title @appt.Veterinarian?.User?.FullName</span>
+                                    <span class="text-muted">@appt.StartTime.ToString("dd.MM.yyyy HH:mm")</span>
+                                </div>
+                                @if (!string.IsNullOrWhiteSpace(appt.ExaminationNote))
+                                {
+                                    <div class="mt-1 p-2 bg-light rounded border">
+                                        <strong>Muayene Notu:</strong> @appt.ExaminationNote
+                                    </div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>
