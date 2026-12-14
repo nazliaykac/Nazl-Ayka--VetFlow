@@ -42,7 +42,15 @@
                                     <li><a class="dropdown-item" asp-controller="Clinics" asp-action="Index">Klinikler</a></li>
                                     <li><a class="dropdown-item" asp-controller="Services" asp-action="Index">Hizmetler</a></li>
                                     <li><a class="dropdown-item" asp-controller="Veterinarians" asp-action="Index">Veteriner Hekimler</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li><a class="dropdown-item" asp-controller="Appointments" asp-action="Index">Tüm Randevular</a></li>
                                 </ul>
+                            </li>
+                        }
+                        @if (User.IsInRole(Roles.Veterinarian))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="VetPanel" asp-action="Index">Hekim Paneli</a>
                             </li>
                         }
                         @if (SignInManager.IsSignedIn(User))
@@ -70,6 +78,12 @@
                     </ul>
 
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                        @if (User.IsInRole(Roles.Veterinarian))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="VetPanel" asp-action="Index">Hekim Paneli</a>
+                            </li>
+                        }
                         @if (SignInManager.IsSignedIn(User))
                         {
                             var currentUser = await UserManager.GetUserAsync(User);

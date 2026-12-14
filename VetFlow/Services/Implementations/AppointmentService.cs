@@ -401,6 +401,97 @@ public class AppointmentService : IAppointmentService
         return (ServiceResult.Ok(), false);
     }
 
+    public async Task<(ServiceResult Result, bool Forbidden)> ApproveAppointmentAsync(
+        int appointmentId,
+        bool isAdmin,
+        int? currentVetId)
+    {
+        var existing = await _context.Appointments.FirstOrDefaultAsync(a => a.Id == appointmentId);
+        if (existing is null)
+        {
+            return (ServiceResult.Fail("Onaylanacak randevu bulunamadı."), false);
+        }
+
+        if (!isAdmin && (!currentVetId.HasValue || existing.VeterinarianId != currentVetId.Value))
+        {
+            return (ServiceResult.Fail("Yalnızca kendi randevularınızı onaylayabilirsiniz."), true);
+        }
+
+        if (existing.Status != AppointmentStatus.Pending)
+        {
+            return (ServiceResult.Fail("Yalnızca 'Bekliyor' durumundaki randevular onaylanabilir."), false);
+        }
+
+        existing.Status = AppointmentStatus.Approved;
+        await _context.SaveChangesAsync();
+        return (ServiceResult.Ok(), false);
+    }
+
+    public async Task<(ServiceResult Result, bool Forbidden)> RejectAppointmentAsync(
+        int appointmentId,
+        bool isAdmin,
+        int? currentVetId)
+    {
+        var existing = await _context.Appointments.FirstOrDefaultAsync(a => a.Id == appointmentId);
+        if (existing is null)
+        {
+            return (ServiceResult.Fail("Reddedilecek randevu bulunamadı."), false);
+        }
+
+        if (!isAdmin && (!currentVetId.HasValue || existing.VeterinarianId != currentVetId.Value))
+        {
+            return (ServiceResult.Fail("Yalnızca kendi randevularınızı reddedebilirsiniz."), true);
+        }
+
+        if (existing.Status != AppointmentStatus.Pending)
+        {
+            return (ServiceResult.Fail("Yalnızca 'Bekliyor' durumundaki randevular reddedilebilir."), false);
+        }
+
+        existing.Status = AppointmentStatus.Rejected;
+        await _context.SaveChangesAsync();
+        return (ServiceResult.Ok(), false);
+    }
+
+    public async Task<(ServiceResult Result, bool Forbidden)> CompleteAppointmentAsync(
+        int appointmentId,
+        bool isAdmin,
+        int? currentVetId,
+        string examinationNote)
+    {
+        var existing = await _context.Appointments.FirstOrDefaultAsync(a => a.Id == appointmentId);
+        if (existing is null)
+        {
+            return (ServiceResult.Fail("Tamamlanacak randevu bulunamadı."), false);
+        }
+
+        if (!isAdmin && (!currentVetId.HasValue || existing.VeterinarianId != currentVetId.Value))
+        {
+            return (ServiceResult.Fail("Yalnızca kendi randevularınıza muayene notu girebilirsiniz."), true);
+        }
+
+        if (existing.Status is not (AppointmentStatus.Approved or AppointmentStatus.Completed))
+        {
+            return (ServiceResult.Fail("Muayene notu girmek için randevunun önce onaylanmış olması gerekir."), false);
+        }
+
+        var trimmedNote = examinationNote?.Trim();
+        if (string.IsNullOrWhiteSpace(trimmedNote))
+        {
+            return (ServiceResult.Fail("Muayene notu boş bırakılamaz."), false);
+        }
+
+        if (trimmedNote.Length > 2000)
+        {
+            return (ServiceResult.Fail("Muayene notu en fazla 2000 karakter olabilir."), false);
+        }
+
+        existing.ExaminationNote = trimmedNote;
+        existing.Status = AppointmentStatus.Completed;
+        await _context.SaveChangesAsync();
+        return (ServiceResult.Ok(), false);
+    }
+
     private async Task<(Service? Service, string? Error, bool Forbidden)> ValidateBookingRulesAsync(
         string currentUserId,
         bool isAdmin,

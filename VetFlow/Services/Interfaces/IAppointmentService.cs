@@ -51,4 +51,20 @@ public interface IAppointmentService
         int appointmentId,
         string currentUserId,
         bool isAdmin);
+
+    Task<(ServiceResult Result, bool Forbidden)> ApproveAppointmentAsync(
+        int appointmentId,
+        bool isAdmin,
+        int? currentVetId);
+
+    Task<(ServiceResult Result, bool Forbidden)> RejectAppointmentAsync(
+        int appointmentId,
+        bool isAdmin,
+        int? currentVetId);
+
+    Task<(ServiceResult Result, bool Forbidden)> CompleteAppointmentAsync(
+        int appointmentId,
+        bool isAdmin,
+        int? currentVetId,
+        string examinationNote);
 }

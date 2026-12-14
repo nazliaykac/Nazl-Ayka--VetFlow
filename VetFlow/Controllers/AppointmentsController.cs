@@ -49,6 +49,7 @@ public class AppointmentsController : Controller
         ViewBag.SelectedStatus = status;
         ViewBag.IsAdmin = IsAdmin;
         ViewBag.IsVet = IsVet;
+        ViewBag.CurrentVetId = vetId;
 
         var appointments = await _appointmentService.GetAppointmentsAsync(CurrentUserId, IsAdmin, vetId, status);
         return View(appointments);
@@ -76,6 +77,7 @@ public class AppointmentsController : Controller
         }
 
         ViewBag.CanManageAsOwner = IsAdmin || appointment.Pet?.OwnerId == CurrentUserId;
+        ViewBag.CanManageAsStaff = IsAdmin || (currentVetId.HasValue && appointment.VeterinarianId == currentVetId.Value);
         return View(appointment);
     }
 
@@ -265,6 +267,86 @@ public class AppointmentsController : Controller
 
         TempData["SuccessMessage"] = "Randevu kaydı silindi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Veterinarian}")]
+    public async Task<IActionResult> Approve(int id, string? returnUrl = null)
+    {
+        var currentVetId = await GetCurrentVetIdAsync();
+        var (result, forbidden) = await _appointmentService.ApproveAppointmentAsync(id, IsAdmin, currentVetId);
+        if (forbidden)
+        {
+            return Forbid();
+        }
+
+        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+            result.Succeeded ? "Randevu onaylandı." : result.ErrorMessage;
+
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            return Redirect(returnUrl);
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Veterinarian}")]
+    public async Task<IActionResult> Reject(int id, string? returnUrl = null)
+    {
+        var currentVetId = await GetCurrentVetIdAsync();
+        var (result, forbidden) = await _appointmentService.RejectAppointmentAsync(id, IsAdmin, currentVetId);
+        if (forbidden)
+        {
+            return Forbid();
+        }
+
+        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+            result.Succeeded ? "Randevu reddedildi." : result.ErrorMessage;
+
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            return Redirect(returnUrl);
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Veterinarian}")]
+    public async Task<IActionResult> Complete(int id, string examinationNote, string? returnUrl = null)
+    {
+        var currentVetId = await GetCurrentVetIdAsync();
+        var (result, forbidden) = await _appointmentService.CompleteAppointmentAsync(id, IsAdmin, currentVetId, examinationNote);
+        if (forbidden)
+        {
+            return Forbid();
+        }
+
+        TempData[result.Succeeded ? "SuccessMessage" : "ErrorMessage"] =
+            result.Succeeded ? "Randevu tamamlandı ve muayene notu kaydedildi." : result.ErrorMessage;
+
+        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+        {
+            return Redirect(returnUrl);
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    private async Task<int?> GetCurrentVetIdAsync()
+    {
+        if (!IsVet)
+        {
+            return null;
+        }
+
+        var vet = await _veterinarianService.GetByUserIdAsync(CurrentUserId);
+        return vet?.Id;
     }
 
     [HttpGet]

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetFlow.Models.Entities;
+using VetFlow.Models.Enums;
 
 namespace VetFlow.Data;
 
@@ -261,6 +262,84 @@ public static class SeedData
                 });
 
             await context.SaveChangesAsync();
+        }
+
+        // 7. Örnek Randevular (Test, muayene notu ve ciro raporu için)
+        if (!await context.Appointments.AnyAsync())
+        {
+            var pamuk = await context.Pets.FirstOrDefaultAsync(p => p.Name == "Pamuk");
+            var karabas = await context.Pets.FirstOrDefaultAsync(p => p.Name == "Karabaş");
+            var vets = await context.Veterinarians.Include(v => v.VeterinarianServices).ToListAsync();
+            var services = await context.Services.ToListAsync();
+
+            var muayene = services.FirstOrDefault(s => s.Name == "Genel Muayene");
+            var asi = services.FirstOrDefault(s => s.Name == "Aşı Uygulaması");
+            var bakim = services.FirstOrDefault(s => s.Name == "Tıraş ve Bakım");
+
+            var vet1 = vets.FirstOrDefault(v => muayene != null && v.ClinicId == muayene.ClinicId);
+            var vet2 = vets.FirstOrDefault(v => bakim != null && v.ClinicId == bakim.ClinicId);
+
+            if (pamuk is not null && karabas is not null && vet1 is not null && muayene is not null && asi is not null)
+            {
+                var pastDay = DateTime.Today.AddDays(-3);
+                var nextWeekday = DateTime.Today.AddDays(1);
+                while (nextWeekday.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+                {
+                    nextWeekday = nextWeekday.AddDays(1);
+                }
+
+                var sampleAppointments = new List<Appointment>
+                {
+                    new()
+                    {
+                        ClinicId = muayene.ClinicId,
+                        PetId = pamuk.Id,
+                        VeterinarianId = vet1.Id,
+                        ServiceId = muayene.Id,
+                        StartTime = pastDay.AddHours(10),
+                        EndTime = pastDay.AddHours(10).AddMinutes(muayene.DurationMinutes),
+                        DurationMinutes = muayene.DurationMinutes,
+                        Price = muayene.Price,
+                        Status = AppointmentStatus.Completed,
+                        OwnerNotes = "Yıllık genel kontrol.",
+                        ExaminationNote = "Genel sağlık durumu iyi, ateş normal (38.5°C), kilo takibi uygun. Bir sonraki kuduz aşısı hatırlatıldı."
+                    },
+                    new()
+                    {
+                        ClinicId = asi.ClinicId,
+                        PetId = pamuk.Id,
+                        VeterinarianId = vet1.Id,
+                        ServiceId = asi.Id,
+                        StartTime = nextWeekday.AddHours(11),
+                        EndTime = nextWeekday.AddHours(11).AddMinutes(asi.DurationMinutes),
+                        DurationMinutes = asi.DurationMinutes,
+                        Price = asi.Price,
+                        Status = AppointmentStatus.Pending,
+                        OwnerNotes = "Yaklaşan kuduz aşısı için randevu."
+                    }
+                };
+
+                if (vet2 is not null && bakim is not null)
+                {
+                    sampleAppointments.Add(new Appointment
+                    {
+                        ClinicId = bakim.ClinicId,
+                        PetId = karabas.Id,
+                        VeterinarianId = vet2.Id,
+                        ServiceId = bakim.Id,
+                        StartTime = pastDay.AddHours(14),
+                        EndTime = pastDay.AddHours(14).AddMinutes(bakim.DurationMinutes),
+                        DurationMinutes = bakim.DurationMinutes,
+                        Price = bakim.Price,
+                        Status = AppointmentStatus.Completed,
+                        OwnerNotes = "Mevsimsel tüy bakımı.",
+                        ExaminationNote = "Tıraş, tırnak kesimi ve kulak temizliği tamamlandı. Cilt sağlığı normal."
+                    });
+                }
+
+                context.Appointments.AddRange(sampleAppointments);
+                await context.SaveChangesAsync();
+            }
         }
     }
 

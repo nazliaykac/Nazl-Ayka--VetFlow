@@ -92,4 +92,32 @@
             </div>
         </div>
     </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h2 class="h5 fw-bold mb-2">Randevu Yönetimi</h2>
+                <p class="text-muted small flex-grow-1">
+                    Bekleyen randevuları onaylayın veya reddedin, tamamlanan randevuların muayene notlarını inceleyin.
+                </p>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Appointments" asp-action="Index" class="btn btn-primary btn-sm">Tüm Randevular</a>
+                    <a asp-controller="Appointments" asp-action="Index" asp-route-status="0" class="btn btn-outline-warning btn-sm">Bekleyenler (@Model.PendingAppointmentCount)</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h2 class="h5 fw-bold mb-2">Hasta ve Aşı Kayıtları</h2>
+                <p class="text-muted small flex-grow-1">
+                    Tüm kayıtlı evcil hayvan profillerini, geçmiş ve yaklaşan aşı takvimlerini görüntüleyin.
+                </p>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Pets" asp-action="Index" class="btn btn-primary btn-sm">Hastalar</a>
+                    <a asp-controller="Vaccinations" asp-action="Index" class="btn btn-outline-primary btn-sm">Aşı Kayıtları</a>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>

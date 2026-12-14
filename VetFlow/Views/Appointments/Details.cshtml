@@ -4,6 +4,7 @@
 @{
     ViewData["Title"] = $"Randevu #{Model.Id}";
     var canManageAsOwner = ViewBag.CanManageAsOwner is true;
+    var canManageAsStaff = ViewBag.CanManageAsStaff is true;
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
@@ -17,6 +18,16 @@
         <p class="text-muted small mb-0 mt-1">@Model.Clinic?.Name · @Model.StartTime.ToString("dd.MM.yyyy HH:mm") - @Model.EndTime.ToString("HH:mm")</p>
     </div>
     <div class="d-flex flex-wrap gap-2">
+        @if (canManageAsStaff && Model.Status == AppointmentStatus.Pending)
+        {
+            <form asp-action="Approve" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button type="submit" class="btn btn-success btn-sm">Onayla</button>
+            </form>
+            <form asp-action="Reject" asp-route-id="@Model.Id" method="post" class="d-inline"
+                  onsubmit="return confirm('Bu randevuyu reddetmek istediğinize emin misiniz?');">
+                <button type="submit" class="btn btn-danger btn-sm">Reddet</button>
+            </form>
+        }
         @if (canManageAsOwner && Model.Status == AppointmentStatus.Pending)
         {
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary btn-sm">Düzenle</a>
@@ -92,9 +103,28 @@
         <div class="card border-0 shadow-sm">
             <div class="card-body p-4">
                 <h2 class="h6 fw-bold text-secondary mb-2">Hekim Muayene Notu</h2>
-                @if (!string.IsNullOrWhiteSpace(Model.ExaminationNote))
+                @if (canManageAsStaff && Model.Status is AppointmentStatus.Approved or AppointmentStatus.Completed)
+                {
+                    <form asp-action="Complete" asp-route-id="@Model.Id" method="post">
+                        <div class="mb-3">
+                            <textarea name="examinationNote" class="form-control form-control-sm" rows="4" maxlength="2000" required
+                                      placeholder="Muayene bulguları, uygulanan tedavi, reçete veya kontrol önerilerini yazınız...">@Model.ExaminationNote</textarea>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small">Kaydedildiğinde randevu durumu <strong>Tamamlandı</strong> olarak işaretlenir.</span>
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                @(Model.Status == AppointmentStatus.Completed ? "Muayene Notunu Güncelle" : "Tamamla & Notu Kaydet")
+                            </button>
+                        </div>
+                    </form>
+                }
+                else if (!string.IsNullOrWhiteSpace(Model.ExaminationNote))
                 {
                     <p class="small mb-0">@Model.ExaminationNote</p>
+                }
+                else if (canManageAsStaff && Model.Status == AppointmentStatus.Pending)
+                {
+                    <p class="text-muted small mb-0">Muayene notu girebilmek için önce randevuyu <strong>Onayla</strong>malısınız.</p>
                 }
                 else
                 {

@@ -89,6 +89,18 @@ else
                             </td>
                             <td class="text-end text-nowrap">
                                 <a asp-action="Details" asp-route-id="@appt.Id" class="btn btn-outline-secondary btn-sm">Detay</a>
+                                @if ((isAdmin || isVet) && appt.Status == AppointmentStatus.Pending)
+                                {
+                                    <form asp-action="Approve" asp-route-id="@appt.Id" method="post" class="d-inline">
+                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                        <button type="submit" class="btn btn-success btn-sm">Onayla</button>
+                                    </form>
+                                    <form asp-action="Reject" asp-route-id="@appt.Id" method="post" class="d-inline"
+                                          onsubmit="return confirm('Bu randevuyu reddetmek istediğinize emin misiniz?');">
+                                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">Reddet</button>
+                                    </form>
+                                }
                                 @if ((isAdmin || !isVet) && appt.Status == AppointmentStatus.Pending)
                                 {
                                     <a asp-action="Edit" asp-route-id="@appt.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
