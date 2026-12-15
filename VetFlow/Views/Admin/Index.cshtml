@@ -92,7 +92,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6">
+    <div class="col-md-4">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body p-4 d-flex flex-column">
                 <h2 class="h5 fw-bold mb-2">Randevu Yönetimi</h2>
@@ -106,7 +106,7 @@
             </div>
         </div>
     </div>
-    <div class="col-md-6">
+    <div class="col-md-4">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-body p-4 d-flex flex-column">
                 <h2 class="h5 fw-bold mb-2">Hasta ve Aşı Kayıtları</h2>
@@ -116,6 +116,19 @@
                 <div class="d-flex gap-2">
                     <a asp-controller="Pets" asp-action="Index" class="btn btn-primary btn-sm">Hastalar</a>
                     <a asp-controller="Vaccinations" asp-action="Index" class="btn btn-outline-primary btn-sm">Aşı Kayıtları</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4 d-flex flex-column">
+                <h2 class="h5 fw-bold mb-2">Raporlama &amp; REST API</h2>
+                <p class="text-muted small flex-grow-1">
+                    Hizmet bazlı randevu sayısı, ciro analizi ve canlı REST API (LINQ + DTO) uçlarını görüntüleyin.
+                </p>
+                <div class="d-flex gap-2">
+                    <a asp-controller="Reports" asp-action="Index" class="btn btn-primary btn-sm">Raporları Aç</a>
                 </div>
             </div>
         </div>

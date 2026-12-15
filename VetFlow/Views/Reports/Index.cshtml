@@ -1,0 +1,231 @@
+@{
+    ViewData["Title"] = "Raporlama & REST API";
+    var clinics = ViewBag.Clinics as Microsoft.AspNetCore.Mvc.Rendering.SelectList;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-primary mb-1">Raporlama ve REST API Paneli</h1>
+        <p class="text-muted small mb-0">Bu sayfa verileri doğrudan <code>/api/reports/revenue</code> ve <code>/api/veterinarians</code> REST API uçlarından canlı olarak çeker.</p>
+    </div>
+    <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary btn-sm">Admin Paneline Dön</a>
+</div>
+
+<!-- Filtre Kartı -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body py-3">
+        <form id="revenueFilterForm" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label for="filterClinicId" class="form-label small text-muted mb-1">Klinik</label>
+                <select id="filterClinicId" class="form-select form-select-sm" asp-items="clinics">
+                    <option value="">Tüm Klinikler</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="filterStartDate" class="form-label small text-muted mb-1">Başlangıç Tarihi</label>
+                <input id="filterStartDate" type="date" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-3">
+                <label for="filterEndDate" class="form-label small text-muted mb-1">Bitiş Tarihi</label>
+                <input id="filterEndDate" type="date" class="form-control form-control-sm" />
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Raporla</button>
+                <button type="button" id="resetFilterBtn" class="btn btn-outline-secondary btn-sm">Sıfırla</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="apiErrorBox" class="alert alert-danger small d-none"></div>
+
+<!-- KPI Özet Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Geçerli Randevu</div>
+                <div id="kpiTotalAppointments" class="fs-2 fw-bold text-primary">-</div>
+                <div class="small text-muted">İptal/red hariç toplam</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Tamamlanan Randevu</div>
+                <div id="kpiCompletedAppointments" class="fs-2 fw-bold text-success">-</div>
+                <div class="small text-muted">Muayenesi tamamlanan</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Toplam Randevu Tutarı</div>
+                <div id="kpiTotalRevenue" class="fs-2 fw-bold text-primary">-</div>
+                <div class="small text-muted">Bekleyen + onaylı + tamamlanan</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small">Gerçekleşen Ciro</div>
+                <div id="kpiCompletedRevenue" class="fs-2 fw-bold text-success">-</div>
+                <div class="small text-muted">Yalnızca tamamlanan randevular</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hizmet Türüne Göre Ciro Tablosu -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="h5 fw-bold text-secondary mb-0">Hizmet Türüne Göre Randevu Sayısı ve Ciro</h2>
+            <code id="lastEndpointLabel" class="small text-muted">/api/reports/revenue</code>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Hizmet</th>
+                        <th>Klinik</th>
+                        <th class="text-center">Randevu</th>
+                        <th class="text-center">Tamamlanan</th>
+                        <th class="text-end">Toplam Tutar</th>
+                        <th class="text-end">Gerçekleşen Ciro</th>
+                        <th style="width:18%;">Pay</th>
+                    </tr>
+                </thead>
+                <tbody id="revenueTableBody">
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4 small">Rapor verileri yükleniyor...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- REST API Uçları Özet Kartı -->
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 fw-bold text-secondary mb-3">Mevcut REST API Uçları (DTO &amp; LINQ)</h2>
+        <div class="table-responsive mb-3">
+            <table class="table table-sm align-middle small mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Metot</th>
+                        <th>Uç (Endpoint)</th>
+                        <th>Açıklama</th>
+                        <th>Yetki</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><span class="badge bg-primary">POST</span></td><td><code>/api/auth/login</code></td><td>JWT Bearer token üretimi (API ve MCP erişimi için)</td><td>Herkese Açık</td></tr>
+                    <tr><td><span class="badge bg-success">GET</span></td><td><code>/api/veterinarians?clinicId=&amp;specialty=</code></td><td>Aktif hekimleri LINQ filtreleme ile listeler</td><td>Herkese Açık</td></tr>
+                    <tr><td><span class="badge bg-success">GET</span></td><td><code>/api/veterinarians/available?serviceId=1&amp;date=2026-12-16</code></td><td>Seçilen gün ve hizmet için uygun hekim ve boş saatler</td><td>Herkese Açık</td></tr>
+                    <tr><td><span class="badge bg-success">GET</span></td><td><code>/api/pets/{id}/vaccinations</code></td><td>Evcil hayvanın geçmiş ve yaklaşan aşıları</td><td>Giriş / IDOR</td></tr>
+                    <tr><td><span class="badge bg-primary">POST</span></td><td><code>/api/appointments</code></td><td>Ortak servisle çakışma kontrollü randevu oluşturur (201 Created)</td><td>Giriş / IDOR</td></tr>
+                    <tr><td><span class="badge bg-success">GET</span></td><td><code>/api/reports/revenue?clinicId=&amp;startDate=&amp;endDate=</code></td><td>Hizmet bazlı randevu sayısı ve ciro raporu (LINQ GroupBy)</td><td>Admin</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <details>
+            <summary class="small fw-semibold text-primary" style="cursor:pointer;">Son API JSON Cevabını Görüntüle</summary>
+            <pre id="rawJsonOutput" class="bg-dark text-light p-3 rounded mt-2 small mb-0" style="max-height: 280px; overflow: auto;"></pre>
+        </details>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const form = document.getElementById('revenueFilterForm');
+            const clinicSelect = document.getElementById('filterClinicId');
+            const startInput = document.getElementById('filterStartDate');
+            const endInput = document.getElementById('filterEndDate');
+            const resetBtn = document.getElementById('resetFilterBtn');
+            const errorBox = document.getElementById('apiErrorBox');
+            const tbody = document.getElementById('revenueTableBody');
+            const endpointLabel = document.getElementById('lastEndpointLabel');
+            const rawJsonOutput = document.getElementById('rawJsonOutput');
+
+            const formatCurrency = (val) => Number(val || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+
+            async function loadReport() {
+                errorBox.classList.add('d-none');
+
+                const params = new URLSearchParams();
+                if (clinicSelect.value) params.append('clinicId', clinicSelect.value);
+                if (startInput.value) params.append('startDate', startInput.value);
+                if (endInput.value) params.append('endDate', endInput.value);
+
+                const url = '/api/reports/revenue' + (params.toString() ? `?${params.toString()}` : '');
+                endpointLabel.textContent = url;
+
+                try {
+                    const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        errorBox.textContent = data.message || `API hatası (${response.status})`;
+                        errorBox.classList.remove('d-none');
+                        return;
+                    }
+
+                    document.getElementById('kpiTotalAppointments').textContent = data.grandTotalAppointments;
+                    document.getElementById('kpiCompletedAppointments').textContent = data.grandCompletedAppointments;
+                    document.getElementById('kpiTotalRevenue').textContent = formatCurrency(data.grandTotalRevenue);
+                    document.getElementById('kpiCompletedRevenue').textContent = formatCurrency(data.grandCompletedRevenue);
+                    rawJsonOutput.textContent = JSON.stringify(data, null, 2);
+
+                    if (!data.services || !data.services.length) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4 small">Seçilen kriterlere uygun randevu bulunamadı.</td></tr>';
+                        return;
+                    }
+
+                    const maxRevenue = Math.max(...data.services.map(s => s.totalRevenue), 1);
+                    tbody.innerHTML = data.services.map(item => {
+                        const pct = Math.round((item.totalRevenue / maxRevenue) * 100);
+                        return `
+                            <tr>
+                                <td class="fw-semibold">${item.serviceName}</td>
+                                <td class="small text-muted">${item.clinicName}</td>
+                                <td class="text-center"><span class="badge bg-light text-dark border">${item.totalAppointments}</span></td>
+                                <td class="text-center"><span class="badge bg-success-subtle text-success">${item.completedCount}</span></td>
+                                <td class="text-end fw-semibold">${formatCurrency(item.totalRevenue)}</td>
+                                <td class="text-end fw-semibold text-success">${formatCurrency(item.completedRevenue)}</td>
+                                <td>
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar bg-primary" style="width: ${pct}%"></div>
+                                    </div>
+                                </td>
+                            </tr>`;
+                    }).join('');
+                } catch {
+                    errorBox.textContent = 'REST API bağlantısı sırasında beklenmeyen bir hata oluştu.';
+                    errorBox.classList.remove('d-none');
+                }
+            }
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                loadReport();
+            });
+
+            resetBtn.addEventListener('click', () => {
+                clinicSelect.value = '';
+                startInput.value = '';
+                endInput.value = '';
+                loadReport();
+            });
+
+            loadReport();
+        })();
+    </script>
+}

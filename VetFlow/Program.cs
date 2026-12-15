@@ -1,20 +1,23 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using VetFlow.Data;
 using VetFlow.Models.Entities;
+using VetFlow.Services;
 using VetFlow.Services.Implementations;
 using VetFlow.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 
-
+// Veritabanı (SQLite + EF Core)
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Data Source=vetflow.db";
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString));
 
-
+// ASP.NET Core Identity ve Rol Yapılandırması
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     {
         options.Password.RequireDigit = false;
@@ -27,23 +30,71 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
+// JWT İmzalama Anahtarı (appsettings.json'a gömülmeden yönetilir)
+var jwtKeyProvider = new JwtKeyProvider(builder.Configuration);
+builder.Services.AddSingleton(jwtKeyProvider);
+
+builder.Services.AddAuthentication()
+    .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtKeyProvider.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwtKeyProvider.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = jwtKeyProvider.SigningKey,
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromMinutes(1)
+        };
+    });
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
+
+    // /api ve /mcp isteklerinde HTML yönlendirmesi yerine gerçek 401/403 HTTP durum kodu döndür
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments("/mcp"))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
+// Ortak Servis Katmanı (MVC, REST API ve MCP ortak kullanır)
 builder.Services.AddScoped<IClinicService, ClinicService>();
 builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
 builder.Services.AddScoped<IVeterinarianService, VeterinarianManagementService>();
 builder.Services.AddScoped<IPetService, PetService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-
+// Başlangıç verilerini ve migration'ları uygula
 await SeedData.InitializeAsync(app.Services);
 
 if (!app.Environment.IsDevelopment())
