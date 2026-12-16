@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using VetFlow.Data;
+using VetFlow.Mcp;
 using VetFlow.Models.Entities;
 using VetFlow.Services;
 using VetFlow.Services.Implementations;
@@ -90,6 +92,32 @@ builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IReportService, ReportService>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 
+builder.Services.AddHttpContextAccessor();
+
+// MCP (Model Context Protocol) Sunucusu — MVC ve REST API ile aynı servis katmanını kullanır
+builder.Services
+    .AddMcpServer(options =>
+    {
+        options.ServerInfo = new()
+        {
+            Name = "VetFlow-MCP",
+            Version = "1.0.0"
+        };
+    })
+    .WithHttpTransport()
+    .WithTools<VetFlowMcpTools>();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("McpInspectorPolicy", policy =>
+    {
+        policy.AllowAnyOrigin()
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .WithExposedHeaders("Mcp-Session-Id");
+    });
+});
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -105,9 +133,18 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseCors("McpInspectorPolicy");
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+// Yetkilendirme korumalı MCP ucu (JWT Bearer veya oturum çerezi gerektirir)
+app.MapMcp("/mcp")
+    .RequireAuthorization(new AuthorizeAttribute
+    {
+        AuthenticationSchemes = Roles.CookieAndJwtSchemes
+    })
+    .RequireCors("McpInspectorPolicy");
 
 app.MapStaticAssets();
 
