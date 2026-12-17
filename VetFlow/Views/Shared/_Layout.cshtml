@@ -79,12 +79,6 @@
                     </ul>
 
                     <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-                        @if (User.IsInRole(Roles.Veterinarian))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link" asp-controller="VetPanel" asp-action="Index">Hekim Paneli</a>
-                            </li>
-                        }
                         @if (SignInManager.IsSignedIn(User))
                         {
                             var currentUser = await UserManager.GetUserAsync(User);
