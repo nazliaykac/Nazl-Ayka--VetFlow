@@ -3,51 +3,98 @@
     ViewData["Title"] = "Ana Sayfa";
 }
 
-<section class="vf-hero rounded-4 p-4 p-md-5 mb-4 text-white shadow-sm">
+<section class="vf-editorial-hero mb-4">
     <div class="row align-items-center g-4">
-        <div class="col-lg-8">
-            <span class="badge bg-light text-primary fw-semibold mb-3">Veteriner Kliniği Randevu ve Hasta Takip Sistemi</span>
-            <h1 class="display-6 fw-bold mb-3">Evcil Dostlarınız İçin Modern Klinik ve Randevu Yönetimi</h1>
-            <p class="lead opacity-90 mb-4">
-                VetFlow ile klinikleri, veteriner hekimlerin müsaitlik saatlerini, evcil hayvanlarınızın aşı takvimini
-                ve randevu süreçlerini tek panelden takip edin.
+        <div class="col-lg-7">
+            <span class="vf-pill-tag mb-3">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <circle cx="7.5" cy="8.5" r="2.1" />
+                    <circle cx="12" cy="6.2" r="2.2" />
+                    <circle cx="16.5" cy="8.5" r="2.1" />
+                    <path d="M12 11.2c-2.6 0-4.8 1.9-4.8 4.2 0 1.6 1.2 2.8 2.8 2.8 1 0 1.6-.4 2-.8.4.4 1 .8 2 .8 1.6 0 2.8-1.2 2.8-2.8 0-2.3-2.2-4.2-4.8-4.2z" />
+                </svg>
+                Veteriner Kliniği Randevu ve Hasta Takip Sistemi
+            </span>
+
+            <h1 class="display-6 fw-bold mb-3" style="line-height:1.18;">
+                Minik Dostlarınız İçin
+                <span class="text-primary">Özenli ve Akıllı</span> Klinik Takibi
+            </h1>
+
+            <p class="text-muted mb-4" style="font-size:1.02rem;">
+                VetFlow ile farklı kliniklerdeki veteriner hekimlerin müsaitlik saatlerini inceleyin,
+                evcil hayvanlarınızın aşı takvimini takip edin ve saniyeler içinde çakışmasız randevu alın.
             </p>
-            <div class="d-flex flex-wrap gap-2">
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
                 @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <a asp-controller="Account" asp-action="Profile" class="btn btn-light text-primary fw-semibold px-4">
-                        Profilim
+                    <a asp-controller="Appointments" asp-action="Create" class="btn btn-primary px-4">
+                        + Yeni Randevu Al
+                    </a>
+                    <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-primary px-4">
+                        Evcil Hayvanlar
                     </a>
                 }
                 else
                 {
-                    <a asp-controller="Account" asp-action="Register" class="btn btn-light text-primary fw-semibold px-4">
-                        Üye Ol
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-primary px-4">
+                        Hemen Üye Ol
                     </a>
-                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light px-4">
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-outline-primary px-4">
                         Giriş Yap
                     </a>
                 }
             </div>
+
+            <div class="row g-2">
+                <div class="col-4">
+                    <div class="vf-metric-pill">
+                        <div class="fs-4 fw-bold text-primary">@Model.ClinicCount</div>
+                        <div class="small text-muted">Aktif Klinik</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="vf-metric-pill">
+                        <div class="fs-4 fw-bold text-primary">@Model.VeterinarianCount</div>
+                        <div class="small text-muted">Uzman Hekim</div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="vf-metric-pill">
+                        <div class="fs-4 fw-bold text-primary">@Model.ServiceCount</div>
+                        <div class="small text-muted">Klinik Hizmeti</div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="col-lg-4">
-            <div class="row g-2 text-center">
-                <div class="col-4">
-                    <div class="bg-white bg-opacity-10 rounded-3 p-3">
-                        <div class="fs-3 fw-bold">@Model.ClinicCount</div>
-                        <div class="small">Klinik</div>
+
+        <div class="col-lg-5">
+            <div class="vf-showcase-card">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div>
+                        <div class="small opacity-75">VetFlow Dijital Klinik</div>
+                        <div class="h5 fw-bold mb-0">Tek Panelde Tam Kontrol</div>
+                    </div>
+                    <div class="bg-white bg-opacity-25 rounded-circle p-2">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                        </svg>
                     </div>
                 </div>
-                <div class="col-4">
-                    <div class="bg-white bg-opacity-10 rounded-3 p-3">
-                        <div class="fs-3 fw-bold">@Model.VeterinarianCount</div>
-                        <div class="small">Hekim</div>
+
+                <div class="d-grid gap-2">
+                    <div class="vf-showcase-item">
+                        <div class="fw-semibold">Çakışma Kontrollü Randevu</div>
+                        <div class="small opacity-90">Hizmet süresi ve hekim müsaitliği otomatik hesaplanır.</div>
                     </div>
-                </div>
-                <div class="col-4">
-                    <div class="bg-white bg-opacity-10 rounded-3 p-3">
-                        <div class="fs-3 fw-bold">@Model.ServiceCount</div>
-                        <div class="small">Hizmet</div>
+                    <div class="vf-showcase-item">
+                        <div class="fw-semibold">Aşı Takvimi &amp; Muayene Notları</div>
+                        <div class="small opacity-90">Yaklaşan aşı dozları ve hekim muayene geçmişi tek yerde.</div>
+                    </div>
+                    <div class="vf-showcase-item">
+                        <div class="fw-semibold">Yapay Zekâ Asistanı (MCP)</div>
+                        <div class="small opacity-90">“Pamuk’un bir sonraki aşısı ne zaman?” sorusuna anında yanıt.</div>
                     </div>
                 </div>
             </div>
@@ -56,14 +103,42 @@
 </section>
 
 <section class="mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h4 fw-bold mb-0">Aktif Kliniklerimiz</h2>
-        <span class="text-muted small">Çalışma saatleri, hekimler ve sunulan hizmetler</span>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="vf-step-card">
+                <div class="vf-step-num">01</div>
+                <h2 class="h6 fw-bold mb-1">Evcil Hayvanını Kaydet</h2>
+                <p class="text-muted small mb-0">Tür, ırk, doğum tarihi, kilo ve isteğe bağlı fotoğrafıyla profilini oluştur.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="vf-step-card">
+                <div class="vf-step-num">02</div>
+                <h2 class="h6 fw-bold mb-1">Klinik, Hizmet ve Saat Seç</h2>
+                <p class="text-muted small mb-0">Canlı uygun saat önerilerinden hekimin boş zaman aralığına randevu talebi bırak.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="vf-step-card">
+                <div class="vf-step-num">03</div>
+                <h2 class="h6 fw-bold mb-1">Hekim Onayı ve Aşı Takibi</h2>
+                <p class="text-muted small mb-0">Randevu onay durumunu, tamamlanan muayene notlarını ve yaklaşan aşıları takip et.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h4 fw-bold mb-0">Aktif Kliniklerimiz</h2>
+            <span class="text-muted small">Çalışma saatleri, görevli veteriner hekimler ve hizmet tarifeleri</span>
+        </div>
     </div>
 
     @if (!Model.Clinics.Any())
     {
-        <div class="alert alert-info">Henüz aktif klinik tanımlanmamış.</div>
+        <div class="alert alert-info rounded-4">Henüz aktif klinik tanımlanmamış.</div>
     }
     else
     {
@@ -71,25 +146,25 @@
             @foreach (var clinic in Model.Clinics)
             {
                 <div class="col-md-6">
-                    <div class="card border-0 shadow-sm h-100">
+                    <div class="card vf-clinic-card h-100">
                         <div class="card-body p-4">
-                            <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                                 <h3 class="h5 fw-bold text-primary mb-0">@clinic.Name</h3>
-                                <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle">
                                     @clinic.OpenTime.ToString("HH:mm") - @clinic.CloseTime.ToString("HH:mm")
                                 </span>
                             </div>
-                            <p class="text-muted small mb-2">@clinic.Address</p>
+                            <p class="text-muted small mb-1">@clinic.Address</p>
                             <p class="small mb-3"><strong>Telefon:</strong> @clinic.Phone</p>
 
                             <div class="mb-3">
-                                <div class="small fw-semibold text-secondary mb-1">Görevli Hekimler</div>
+                                <div class="small fw-semibold text-muted mb-1">Görevli Hekimler</div>
                                 @if (clinic.Veterinarians.Any())
                                 {
                                     <div class="d-flex flex-wrap gap-1">
                                         @foreach (var vet in clinic.Veterinarians)
                                         {
-                                            <span class="badge bg-light text-dark border">
+                                            <span class="badge rounded-pill bg-light text-dark border">
                                                 @vet.Title @vet.User?.FullName
                                             </span>
                                         }
@@ -102,15 +177,15 @@
                             </div>
 
                             <div>
-                                <div class="small fw-semibold text-secondary mb-1">Sunulan Hizmetler</div>
+                                <div class="small fw-semibold text-muted mb-1">Sunulan Hizmetler</div>
                                 @if (clinic.Services.Any())
                                 {
                                     <ul class="list-unstyled small mb-0">
                                         @foreach (var service in clinic.Services.Take(4))
                                         {
                                             <li class="d-flex justify-content-between border-top py-1">
-                                                <span>@service.Name (@service.DurationMinutes dk)</span>
-                                                <span class="fw-semibold text-primary">@service.Price.ToString("N0") ₺</span>
+                                                <span>@service.Name <span class="text-muted">(@service.DurationMinutes dk)</span></span>
+                                                <span class="fw-bold text-primary">@service.Price.ToString("N0") ₺</span>
                                             </li>
                                         }
                                     </ul>

@@ -4,53 +4,84 @@
 }
 
 <div class="row justify-content-center py-4">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <h2 class="h4 fw-bold text-primary mb-1">VetFlow'a Üye Ol</h2>
-                <p class="text-muted small mb-4">Evcil hayvanlarınızı kaydetmek ve randevu almak için hesap oluşturun.</p>
-
-                <form asp-action="Register" method="post" novalidate>
-                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
-
-                    <div class="mb-3">
-                        <label asp-for="FullName" class="form-label"></label>
-                        <input asp-for="FullName" class="form-control" placeholder="Örn: Ayşe Yılmaz" />
-                        <span asp-validation-for="FullName" class="text-danger small"></span>
+    <div class="col-lg-10 col-xl-9">
+        <div class="card vf-auth-card">
+            <div class="row g-0">
+                <div class="col-md-5 vf-auth-aside">
+                    <div>
+                        <div class="d-inline-flex align-items-center gap-2 mb-3">
+                            <span class="bg-white bg-opacity-25 rounded-circle p-2 d-inline-flex">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                    <circle cx="7.5" cy="8.5" r="2.1" />
+                                    <circle cx="12" cy="6.2" r="2.2" />
+                                    <circle cx="16.5" cy="8.5" r="2.1" />
+                                    <path d="M12 11.2c-2.6 0-4.8 1.9-4.8 4.2 0 1.6 1.2 2.8 2.8 2.8 1 0 1.6-.4 2-.8.4.4 1 .8 2 .8 1.6 0 2.8-1.2 2.8-2.8 0-2.3-2.2-4.2-4.8-4.2z" />
+                                </svg>
+                            </span>
+                            <span class="fw-bold fs-5">VetFlow</span>
+                        </div>
+                        <h2 class="h4 fw-bold mb-2">Aramıza Katılın</h2>
+                        <p class="small opacity-90 mb-0">
+                            Ücretsiz hayvan sahibi hesabınızı oluşturun, birden fazla evcil dostunuzun tüm klinik kayıtlarını güvenle saklayın.
+                        </p>
                     </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" class="form-control" placeholder="ornek@eposta.com" />
-                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    <div class="small opacity-90 pt-4">
+                        <div class="mb-1">• Sınırsız evcil hayvan profili</div>
+                        <div class="mb-1">• Yaklaşan aşı hatırlatmaları</div>
+                        <div>• Çakışmasız online randevu</div>
                     </div>
+                </div>
 
-                    <div class="mb-3">
-                        <label asp-for="PhoneNumber" class="form-label"></label>
-                        <input asp-for="PhoneNumber" class="form-control" placeholder="05XX XXX XX XX" />
-                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                <div class="col-md-7 bg-white">
+                    <div class="p-4 p-md-5">
+                        <h1 class="h4 fw-bold text-primary mb-1">Yeni Üyelik Oluştur</h1>
+                        <p class="text-muted small mb-4">Bilgilerinizi eksiksiz doldurarak hemen başlayın.</p>
+
+                        <form asp-action="Register" method="post" novalidate>
+                            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small rounded-3" role="alert"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="FullName" class="form-label small fw-semibold"></label>
+                                <input asp-for="FullName" class="form-control" placeholder="Örn: Ayşe Yılmaz" />
+                                <span asp-validation-for="FullName" class="text-danger small"></span>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-sm-6">
+                                    <label asp-for="Email" class="form-label small fw-semibold"></label>
+                                    <input asp-for="Email" class="form-control" placeholder="ornek@eposta.com" />
+                                    <span asp-validation-for="Email" class="text-danger small"></span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label asp-for="PhoneNumber" class="form-label small fw-semibold"></label>
+                                    <input asp-for="PhoneNumber" class="form-control" placeholder="05XX XXX XX XX" />
+                                    <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-sm-6">
+                                    <label asp-for="Password" class="form-label small fw-semibold"></label>
+                                    <input asp-for="Password" class="form-control" />
+                                    <span asp-validation-for="Password" class="text-danger small"></span>
+                                </div>
+                                <div class="col-sm-6">
+                                    <label asp-for="ConfirmPassword" class="form-label small fw-semibold"></label>
+                                    <input asp-for="ConfirmPassword" class="form-control" />
+                                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 py-2">Hesap Oluştur</button>
+                        </form>
+
+                        <hr class="my-4" />
+                        <p class="text-center small mb-0">
+                            Zaten hesabınız var mı?
+                            <a asp-action="Login" class="fw-bold text-primary text-decoration-none">Giriş Yapın</a>
+                        </p>
                     </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Password" class="form-label"></label>
-                        <input asp-for="Password" class="form-control" />
-                        <span asp-validation-for="Password" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-4">
-                        <label asp-for="ConfirmPassword" class="form-label"></label>
-                        <input asp-for="ConfirmPassword" class="form-control" />
-                        <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100">Hesap Oluştur</button>
-                </form>
-
-                <hr class="my-4" />
-                <p class="text-center small mb-0">
-                    Zaten hesabınız var mı?
-                    <a asp-action="Login" class="fw-semibold text-decoration-none">Giriş Yapın</a>
-                </p>
+                </div>
             </div>
         </div>
     </div>

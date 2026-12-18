@@ -164,7 +164,7 @@ erDiagram
 ![Evcil Hayvan Detay ve Aşı Takvimi](docs/screenshots/02_pet_details.png)
 
 ### Çakışma Kontrollü Randevu Alma (Canlı Uygun Saat Önerileri)
-*(Hizmet süresi ve mevcut randevular dikkate alınarak dolu saatler — örn. MCP ile alınan 15:00 — listeden otomatik çıkarılır.)*
+*(Hizmet süresi, hekim müsaitliği ve mevcut randevular dikkate alınarak yalnızca uygun saatler canlı olarak listelenir.)*
 ![Randevu Alma](docs/screenshots/03_appointment_create.png)
 
 ### Veteriner Hekim Çalışma Paneli (`/VetPanel` — Onay/Red & Muayene Notu)
