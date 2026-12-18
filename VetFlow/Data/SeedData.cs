@@ -264,6 +264,168 @@ public static class SeedData
             await context.SaveChangesAsync();
         }
 
+        // 6b. Ek Veteriner Hekimler (Toplam 4 Hekim - Idempotent)
+        var merkezClinic = await context.Clinics.FirstOrDefaultAsync(c => c.Name == "VetFlow Merkez Kliniği")
+            ?? await context.Clinics.OrderBy(c => c.Id).FirstOrDefaultAsync();
+        var adapazariClinic = await context.Clinics.FirstOrDefaultAsync(c => c.Name == "VetFlow Adapazarı Şubesi")
+            ?? await context.Clinics.OrderByDescending(c => c.Id).FirstOrDefaultAsync();
+
+        if (merkezClinic is not null)
+        {
+            var vetUser3 = await EnsureUserAsync(
+                userManager,
+                email: "zeynep.arslan@vetflow.local",
+                fullName: "Zeynep Arslan",
+                password: "vet123",
+                role: Roles.Veterinarian);
+
+            if (!await context.Veterinarians.AnyAsync(v => v.UserId == vetUser3.Id))
+            {
+                var vet3 = new Veterinarian
+                {
+                    UserId = vetUser3.Id,
+                    ClinicId = merkezClinic.Id,
+                    Title = "Uzm. Vet. Hek.",
+                    Specialties = "Diş Sağlığı, İç Hastalıkları, Genel Muayene",
+                    Bio = "Kedi ve köpeklerde ağız-diş sağlığı ve koruyucu iç hastalıkları alanında çalışmaktadır."
+                };
+
+                context.Veterinarians.Add(vet3);
+                await context.SaveChangesAsync();
+
+                var merkezServices = await context.Services
+                    .Where(s => s.ClinicId == merkezClinic.Id &&
+                        (s.Name == "Genel Muayene" || s.Name == "Aşı Uygulaması" || s.Name == "Diş Temizliği"))
+                    .ToListAsync();
+
+                foreach (var svc in merkezServices)
+                {
+                    context.VeterinarianServices.Add(new VeterinarianService
+                    {
+                        VeterinarianId = vet3.Id,
+                        ServiceId = svc.Id
+                    });
+                }
+
+                DayOfWeek[] vet3Days =
+                [
+                    DayOfWeek.Monday,
+                    DayOfWeek.Tuesday,
+                    DayOfWeek.Wednesday,
+                    DayOfWeek.Thursday,
+                    DayOfWeek.Friday
+                ];
+
+                foreach (var day in vet3Days)
+                {
+                    context.VetAvailabilities.Add(new VetAvailability
+                    {
+                        VeterinarianId = vet3.Id,
+                        DayOfWeek = day,
+                        StartTime = new TimeOnly(10, 0),
+                        EndTime = new TimeOnly(18, 0)
+                    });
+                }
+
+                await context.SaveChangesAsync();
+            }
+        }
+
+        if (adapazariClinic is not null)
+        {
+            var vetUser4 = await EnsureUserAsync(
+                userManager,
+                email: "burak.yilmaz@vetflow.local",
+                fullName: "Burak Yılmaz",
+                password: "vet123",
+                role: Roles.Veterinarian);
+
+            if (!await context.Veterinarians.AnyAsync(v => v.UserId == vetUser4.Id))
+            {
+                var vet4 = new Veterinarian
+                {
+                    UserId = vetUser4.Id,
+                    ClinicId = adapazariClinic.Id,
+                    Title = "Vet. Hek.",
+                    Specialties = "Ortopedi, Dermatoloji, Tıraş ve Bakım",
+                    Bio = "Adapazarı şubesinde dermatoloji, ortopedi kontrolleri ve bakım süreçlerini yürütmektedir."
+                };
+
+                context.Veterinarians.Add(vet4);
+                await context.SaveChangesAsync();
+
+                var adapazariServices = await context.Services
+                    .Where(s => s.ClinicId == adapazariClinic.Id && s.IsActive)
+                    .ToListAsync();
+
+                foreach (var svc in adapazariServices)
+                {
+                    context.VeterinarianServices.Add(new VeterinarianService
+                    {
+                        VeterinarianId = vet4.Id,
+                        ServiceId = svc.Id
+                    });
+                }
+
+                DayOfWeek[] vet4Days =
+                [
+                    DayOfWeek.Tuesday,
+                    DayOfWeek.Wednesday,
+                    DayOfWeek.Thursday,
+                    DayOfWeek.Friday,
+                    DayOfWeek.Saturday
+                ];
+
+                foreach (var day in vet4Days)
+                {
+                    context.VetAvailabilities.Add(new VetAvailability
+                    {
+                        VeterinarianId = vet4.Id,
+                        DayOfWeek = day,
+                        StartTime = new TimeOnly(9, 0),
+                        EndTime = new TimeOnly(17, 0)
+                    });
+                }
+
+                await context.SaveChangesAsync();
+            }
+        }
+
+        // 6c. 2. Demo Hayvan Sahibi (Üye) Hesabı, Evcil Hayvan ve Aşı Kaydı (Idempotent)
+        var memberUser2 = await EnsureUserAsync(
+            userManager,
+            email: "uye2@vetflow.local",
+            fullName: "Mehmet Kaya",
+            password: "uye123",
+            role: Roles.Member);
+
+        if (!await context.Pets.AnyAsync(p => p.OwnerId == memberUser2.Id))
+        {
+            var boncuk = new Pet
+            {
+                OwnerId = memberUser2.Id,
+                Name = "Boncuk",
+                Species = "Kedi",
+                Breed = "Tekir",
+                BirthDate = new DateOnly(2024, 2, 10),
+                WeightKg = 3.6m
+            };
+
+            context.Pets.Add(boncuk);
+            await context.SaveChangesAsync();
+
+            context.Vaccinations.Add(new Vaccination
+            {
+                PetId = boncuk.Id,
+                VaccineName = "Karma Aşı",
+                AdministeredDate = new DateOnly(2026, 8, 10),
+                NextDueDate = new DateOnly(2027, 8, 10),
+                Notes = "İlk yıllık karma aşı takibi tamamlandı."
+            });
+
+            await context.SaveChangesAsync();
+        }
+
         // 7. Örnek Randevular (Test, muayene notu ve ciro raporu için)
         if (!await context.Appointments.AnyAsync())
         {

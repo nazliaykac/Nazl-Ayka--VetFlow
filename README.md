@@ -29,12 +29,15 @@ Sistemde tüm iş kuralları (`Services/` katmanı) **tek merkezde** yazılmış
 
 Uygulama ilk çalıştırıldığında migration'ları otomatik uygular (`Database.MigrateAsync`) ve aşağıdaki rolleri/örnek verileri idempotent biçimde oluşturur:
 
-| Rol | E-posta | Şifre | Yetki Kapsamı |
+| Rol | E-posta | Şifre | Açıklama / Örnek Kapsam |
 |---|---|---|---|
-| **Admin** | `b241200049@sakarya.edu.tr` | `sau` | Çoklu klinik, hizmet, veteriner & müsaitlik CRUD, tüm randevu yönetimi, Raporlar & REST API |
-| **Veterinarian** | `selin.kaya@vetflow.local` | `vet123` | Hekim Çalışma Paneli (`/VetPanel`), yalnızca kendi randevularını onaylama/reddetme ve muayene notu girme |
-| **Veterinarian** | `emre.demir@vetflow.local` | `vet123` | Adapazarı Şubesi hekimi; yalnızca kendi randevularının yönetimi |
-| **Member** | `uye@vetflow.local` | `uye123` | Kendi evcil hayvanları (*Pamuk*, *Karabaş*), aşı takvimi ve randevu CRUD/iptal (IDOR korumalı) |
+| **Admin** | `b241200049@sakarya.edu.tr` | `sau` | **Nazlı Aykaç (Admin)** — Çoklu klinik, hizmet, veteriner ve müsaitlik CRUD, tüm randevu yönetimi, Raporlar ve REST API |
+| **Veterinarian** | `selin.kaya@vetflow.local` | `vet123` | **Uzm. Vet. Hek. Selin Kaya** — *VetFlow Merkez Kliniği* (Küçük Hayvan, Cerrahi, Aşı Takibi; Pzt–Cum 09:00–17:00), `/VetPanel` üzerinden kendi randevularını onaylama/reddetme ve muayene notu girme |
+| **Veterinarian** | `emre.demir@vetflow.local` | `vet123` | **Vet. Hek. Emre Demir** — *VetFlow Adapazarı Şubesi* (Dermatoloji, Egzotik Hayvan, Bakım; Pzt–Cum 10:00–18:00), yalnızca kendi randevularının yönetimi |
+| **Veterinarian** | `zeynep.arslan@vetflow.local` | `vet123` | **Uzm. Vet. Hek. Zeynep Arslan** — *VetFlow Merkez Kliniği* (Diş Sağlığı, İç Hastalıkları, Genel Muayene; Pzt–Cum 10:00–18:00), yalnızca kendi randevularının yönetimi |
+| **Veterinarian** | `burak.yilmaz@vetflow.local` | `vet123` | **Vet. Hek. Burak Yılmaz** — *VetFlow Adapazarı Şubesi* (Ortopedi, Dermatoloji, Tıraş ve Bakım; Sal–Cmt 09:00–17:00), yalnızca kendi randevularının yönetimi |
+| **Member (Demo 1)** | `uye@vetflow.local` | `uye123` | **Ayşe Yılmaz** — Kayıtlı evcil hayvanları (*Pamuk*, *Karabaş*), aşı takvimi, geçmiş/bekleyen randevular ve MCP testi (IDOR korumalı) |
+| **Member (Demo 2)** | `uye2@vetflow.local` | `uye123` | **Mehmet Kaya** — Kayıtlı evcil hayvanı (*Boncuk* — Tekir Kedi), aşı takvimi, randevu oluşturma/iptal ve üyeler arası IDOR izolasyon testi |
 
 > **Güvenlik Notu:** Depoda hiçbir veritabanı parolası veya API/JWT gizli anahtarı saklanmamaktadır. SQLite yerel dosyası (`*.db`) `.gitignore` ile hariç tutulur; JWT imzalama anahtarı `JwtKeyProvider` aracılığıyla ortam değişkeni / User Secrets (`Jwt:Key`) üzerinden okunur, tanımlı değilse çalışma anında bellek içi 256-bit kriptografik anahtar üretilir.
 
