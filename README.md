@@ -317,7 +317,6 @@ dotnet user-secrets init
 dotnet user-secrets set "Jwt:Key" "<EN_AZ_32_KARAKTERLIK_GIZLI_ANAHTAR>"
 ```
 
-*(Bu adım opsiyoneldir: `Jwt:Key` tanımlı değilse `JwtKeyProvider` çalışma anında bellek içi güvenli 256-bit kriptografik anahtar üretir; ek bir yapılandırma olmadan doğrudan çalıştırılabilir.)*
 
 ### Uygulamayı Çalıştırma
 
