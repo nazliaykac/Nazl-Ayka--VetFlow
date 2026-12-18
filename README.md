@@ -158,20 +158,20 @@ erDiagram
 ## 4. Uygulama Ekran Görüntüleri
 
 ### Ana Sayfa (Aktif Klinikler, Hekimler ve Hizmetler)
-![Ana Sayfa](docs/screenshots/01_home.png)
+![Ana Sayfa](docs/screenshots/vetflow_home.png)
 
 ### Hayvan Sahibi — Evcil Hayvan Detayı, Aşı Takvimi ve Muayene Geçmişi
-![Evcil Hayvan Detay ve Aşı Takvimi](docs/screenshots/02_pet_details.png)
+![Evcil Hayvan Detay ve Aşı Takvimi](docs/screenshots/vetflow_pet_details.png)
 
 ### Çakışma Kontrollü Randevu Alma (Canlı Uygun Saat Önerileri)
 *(Hizmet süresi, hekim müsaitliği ve mevcut randevular dikkate alınarak yalnızca uygun saatler canlı olarak listelenir.)*
-![Randevu Alma](docs/screenshots/03_appointment_create.png)
+![Randevu Alma](docs/screenshots/vetflow_appointment_create.png)
 
 ### Veteriner Hekim Çalışma Paneli (`/VetPanel` — Onay/Red & Muayene Notu)
-![Veteriner Hekim Paneli](docs/screenshots/04_vet_panel.png)
+![Veteriner Hekim Paneli](docs/screenshots/vetflow_vet_panel.png)
 
 ### Admin Paneli — Canlı REST API Tüketen Raporlama ve Ciro Ekranı (`/Reports`)
-![Admin Raporlar ve REST API](docs/screenshots/05_admin_reports.png)
+![Admin Raporlar ve REST API](docs/screenshots/vetflow_admin_reports.png)
 
 ---
 
