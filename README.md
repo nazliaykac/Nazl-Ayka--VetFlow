@@ -25,19 +25,9 @@ Sistemde tüm iş kuralları (`Services/` katmanı) **tek merkezde** yazılmış
 - **Yapay Zekâ / MCP Sunucusu:** `ModelContextProtocol.AspNetCore` (`2.4.1`) — Streamable HTTP (`/mcp`)
 - **Arayüz & Doğrulama:** Bootstrap 5, HTML5, CSS3, JavaScript, jQuery + jQuery Unobtrusive Validation (hem istemci hem sunucu tarafı doğrulama)
 
-### Roller ve Başlangıç Test Hesapları (`SeedData`)
+### Rol Yapısı ve Güvenlik
 
-Uygulama ilk çalıştırıldığında migration'ları otomatik uygular (`Database.MigrateAsync`) ve aşağıdaki rolleri/örnek verileri idempotent biçimde oluşturur:
-
-| Rol | E-posta | Şifre | Açıklama / Örnek Kapsam |
-|---|---|---|---|
-| **Admin** | `b241200049@sakarya.edu.tr` | `sau` | **Nazlı Aykaç (Admin)** — Çoklu klinik, hizmet, veteriner ve müsaitlik CRUD, tüm randevu yönetimi, Raporlar ve REST API |
-| **Veterinarian** | `selin.kaya@vetflow.local` | `vet123` | **Uzm. Vet. Hek. Selin Kaya** — *VetFlow Merkez Kliniği* (Küçük Hayvan, Cerrahi, Aşı Takibi; Pzt–Cum 09:00–17:00), `/VetPanel` üzerinden kendi randevularını onaylama/reddetme ve muayene notu girme |
-| **Veterinarian** | `emre.demir@vetflow.local` | `vet123` | **Vet. Hek. Emre Demir** — *VetFlow Adapazarı Şubesi* (Dermatoloji, Egzotik Hayvan, Bakım; Pzt–Cum 10:00–18:00), yalnızca kendi randevularının yönetimi |
-| **Veterinarian** | `zeynep.arslan@vetflow.local` | `vet123` | **Uzm. Vet. Hek. Zeynep Arslan** — *VetFlow Merkez Kliniği* (Diş Sağlığı, İç Hastalıkları, Genel Muayene; Pzt–Cum 10:00–18:00), yalnızca kendi randevularının yönetimi |
-| **Veterinarian** | `burak.yilmaz@vetflow.local` | `vet123` | **Vet. Hek. Burak Yılmaz** — *VetFlow Adapazarı Şubesi* (Ortopedi, Dermatoloji, Tıraş ve Bakım; Sal–Cmt 09:00–17:00), yalnızca kendi randevularının yönetimi |
-| **Member (Demo 1)** | `uye@vetflow.local` | `uye123` | **Ayşe Yılmaz** — Kayıtlı evcil hayvanları (*Pamuk*, *Karabaş*), aşı takvimi, geçmiş/bekleyen randevular ve MCP testi (IDOR korumalı) |
-| **Member (Demo 2)** | `uye2@vetflow.local` | `uye123` | **Mehmet Kaya** — Kayıtlı evcil hayvanı (*Boncuk* — Tekir Kedi), aşı takvimi, randevu oluşturma/iptal ve üyeler arası IDOR izolasyon testi |
+Uygulama `Admin`, `Veterinarian` ve `Member` olmak üzere **3 temel rol** ile çalışır. Tüm denetleyiciler `[Authorize]` / rol kontrolleriyle, tüm `Pet`, `Vaccination` ve `Appointment` işlemleri ise servis katmanında sahiplik (IDOR) doğrulamasıyla korunur. Başlangıç test hesaplarının tam listesi [Bölüm 7 — Demo Kullanıcı Hesapları](#demo-kullanıcı-hesapları-seeddata) tablosunda yer almaktadır.
 
 > **Güvenlik Notu:** Depoda hiçbir veritabanı parolası veya API/JWT gizli anahtarı saklanmamaktadır. SQLite yerel dosyası (`*.db`) `.gitignore` ile hariç tutulur; JWT imzalama anahtarı `JwtKeyProvider` aracılığıyla ortam değişkeni / User Secrets (`Jwt:Key`) üzerinden okunur, tanımlı değilse çalışma anında bellek içi 256-bit kriptografik anahtar üretilir.
 
@@ -310,17 +300,53 @@ VetFlow, resmi **`ModelContextProtocol.AspNetCore` (`2.4.1`)** kütüphanesi ile
 
 ---
 
-## 7. Kurulum ve Çalıştırma
+## 7. Kurulum, Çalıştırma ve Demo Hesaplar
 
 ### Gereksinimler
-- `.NET 10 SDK` (`.NET 10 LTS` — proje `global.json` ile 10.x sürümüne sabitlidir)
-- *(İsteğe bağlı, MCP Inspector testi için)* `Node.js`
+- **`.NET 10 SDK`** (`net10.0` — proje `global.json` ile `.NET 10 LTS` sürümüne sabitlidir)
+- **Veritabanı:** **SQLite** (harici SQL Server kurulumu gerektirmez; uygulama açılışında `vetflow.db` otomatik oluşturulur)
+- *(İsteğe bağlı, MCP Inspector testi için)* **`Node.js`** (`npx @modelcontextprotocol/inspector`)
 
-### Adımlar
+### Gizli Anahtarlar ve Veritabanı Yapılandırması
+
+Güvenlik gereği veritabanı dosyası (`*.db`) ve JWT imza anahtarı depoda tutulmaz. İsteğe bağlı olarak sabit bir JWT anahtarı tanımlamak için `VetFlow` proje dizini içinde `dotnet user-secrets` (veya ortam değişkeni `Jwt__Key`) kullanılabilir:
+
 ```powershell
-git clone https://github.com/nazliaykac/Nazl-Ayka--VetFlow.git
-cd Nazl-Ayka--VetFlow/VetFlow
-dotnet run --urls http://localhost:5050
+cd VetFlow
+dotnet user-secrets init
+dotnet user-secrets set "Jwt:Key" "<EN_AZ_32_KARAKTERLIK_GIZLI_ANAHTAR>"
 ```
 
-Uygulama açıldığında `vetflow.db` SQLite veritabanı, tüm tablolar, roller (`Admin`, `Veterinarian`, `Member`) ve örnek veriler otomatik olarak oluşturulur. Tarayıcıdan `http://localhost:5050` adresine giderek uygulamayı kullanabilirsiniz.
+*(Bu adım opsiyoneldir: `Jwt:Key` tanımlı değilse `JwtKeyProvider` çalışma anında bellek içi güvenli 256-bit kriptografik anahtar üretir; ek bir yapılandırma olmadan doğrudan çalıştırılabilir.)*
+
+### Uygulamayı Çalıştırma
+
+Uygulama açılışında `SeedData.InitializeAsync` otomatik olarak EF Core migration'larını uygular (`Database.MigrateAsync`) ve roller, klinikler, hizmetler, veteriner hekimler, müsaitlik saatleri, demo üyeler, evcil hayvanlar, aşı kayıtları ile örnek randevuları idempotent biçimde oluşturur:
+
+```powershell
+git clone https://github.com/nazliaykac/Nazl-Ayka--VetFlow.git
+cd Nazl-Ayka--VetFlow
+dotnet run --project VetFlow --urls http://localhost:5050
+```
+
+- **Web Arayüzü & REST API (HTTP):** `http://localhost:5050` *(veya `--urls` verilmezse `launchSettings.json` ile `http://localhost:5062` / `https://localhost:7118`)*
+- **MCP Sunucu Ucu (Streamable HTTP):** `http://localhost:5050/mcp`
+- **MCP Inspector ile Test:**
+
+```powershell
+npx @modelcontextprotocol/inspector
+```
+
+*(Bağlantı ayarları: Transport Type `Streamable HTTP`, URL `http://localhost:5050/mcp`, Custom Header `Authorization: Bearer <JwtToken>` — token `POST /api/auth/login` ucundan alınır.)*
+
+### Demo Kullanıcı Hesapları (`SeedData`)
+
+| Rol | E-posta | Şifre | Açıklama / Örnek Kapsam |
+|---|---|---|---|
+| **Admin** | `b241200049@sakarya.edu.tr` | `sau` | **Nazlı Aykaç (Admin)** — Çoklu klinik, hizmet, veteriner ve müsaitlik CRUD, tüm randevu yönetimi, Raporlar ve REST API |
+| **Veterinarian** | `selin.kaya@vetflow.local` | `vet123` | **Uzm. Vet. Hek. Selin Kaya** — *VetFlow Merkez Kliniği* (Küçük Hayvan, Cerrahi, Aşı Takibi; Pzt–Cum 09:00–17:00), `/VetPanel` üzerinden kendi randevularını onaylama/reddetme ve muayene notu girme |
+| **Veterinarian** | `emre.demir@vetflow.local` | `vet123` | **Vet. Hek. Emre Demir** — *VetFlow Adapazarı Şubesi* (Dermatoloji, Egzotik Hayvan, Bakım; Pzt–Cum 10:00–18:00), yalnızca kendi randevularının yönetimi |
+| **Veterinarian** | `zeynep.arslan@vetflow.local` | `vet123` | **Uzm. Vet. Hek. Zeynep Arslan** — *VetFlow Merkez Kliniği* (Diş Sağlığı, İç Hastalıkları, Genel Muayene; Pzt–Cum 10:00–18:00), yalnızca kendi randevularının yönetimi |
+| **Veterinarian** | `burak.yilmaz@vetflow.local` | `vet123` | **Vet. Hek. Burak Yılmaz** — *VetFlow Adapazarı Şubesi* (Ortopedi, Dermatoloji, Tıraş ve Bakım; Sal–Cmt 09:00–17:00), yalnızca kendi randevularının yönetimi |
+| **Member (Demo 1)** | `uye@vetflow.local` | `uye123` | **Ayşe Yılmaz** — Kayıtlı evcil hayvanları (*Pamuk*, *Karabaş*), aşı takvimi, geçmiş/bekleyen randevular ve MCP testi (IDOR korumalı) |
+| **Member (Demo 2)** | `uye2@vetflow.local` | `uye123` | **Mehmet Kaya** — Kayıtlı evcil hayvanı (*Boncuk* — Tekir Kedi), aşı takvimi, randevu oluşturma/iptal ve üyeler arası IDOR izolasyon testi |

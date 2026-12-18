@@ -25,11 +25,15 @@ body {
 
 /* Floating Glass Navbar */
 .vf-nav-wrap {
+  position: relative;
+  z-index: 1040;
   padding-top: 0.9rem;
   padding-bottom: 0.25rem;
 }
 
 .vf-navbar {
+  position: relative;
+  z-index: 1040;
   background: rgba(255, 255, 255, 0.86);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -89,6 +93,7 @@ body {
 }
 
 .vf-navbar .dropdown-menu {
+  z-index: 1050;
   border: 1px solid var(--vf-blush-border);
   border-radius: 0.9rem;
   box-shadow: 0 14px 32px rgba(182, 61, 105, 0.12);
